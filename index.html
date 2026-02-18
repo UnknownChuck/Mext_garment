@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mext Garment | Sri Lanka's Fashion Leader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --p: #f85606; --s: #0f136d; }
+        .theme-dark { background-color: #1a1a1a; color: white; }
+        .theme-dark .bg-white { background-color: #2d2d2d; color: white; border-color: #444; }
+        .theme-modern { font-family: 'Courier New', Courier, monospace; letter-spacing: 1px; }
+        .offer-badge { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .banner-slide { transition: opacity 0.5s ease-in-out; }
+    </style>
+</head>
+<body id="mainBody" class="bg-gray-50 min-h-screen transition-colors duration-500">
+
+    <nav class="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <a href="#" onclick="UI.showPage('home')" class="text-2xl font-black text-[#f85606]">MEXT</a>
+                <select onchange="App.changeTheme(this.value)" class="text-xs border p-1 rounded bg-gray-100">
+                    <option value="light">☀️ Light</option>
+                    <option value="dark">🌙 Dark</option>
+                    <option value="modern">🎨 Modern</option>
+                </select>
+            </div>
+            
+            <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                <input type="text" id="searchInput" placeholder="Search for offers..." class="w-full border-2 border-[#f85606] p-2 rounded-l-md outline-none">
+                <button onclick="App.search()" class="bg-[#f85606] text-white px-6 rounded-r-md"><i class="fas fa-search"></i></button>
+            </div>
+
+            <div class="flex items-center gap-5">
+                <button onclick="UI.toggleAdminModal()" class="hover:text-[#f85606]"><i class="fas fa-cog"></i> Control</button>
+                <button onclick="UI.showPage('cart')" class="relative">
+                    <i class="fas fa-shopping-bag text-xl"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-blue-700 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="heroSection" class="relative h-[350px] bg-gray-900 overflow-hidden">
+        <div id="bannerContent" class="h-full w-full">
+            </div>
+    </div>
+
+    <div id="homePage" class="container mx-auto px-4 py-8">
+        <div class="bg-yellow-100 border-l-4 border-yellow-500 p-3 mb-8 flex justify-between items-center offer-badge">
+            <p class="text-yellow-800 font-bold"><i class="fas fa-bolt"></i> LIMITED OFFER: <span id="activeOfferText">Use code MEXT20 for 20% OFF!</span></p>
+        </div>
+
+        <h2 class="text-2xl font-bold mb-6">Flash Deals Sri Lanka</h2>
+        <div id="productGrid" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            </div>
+    </div>
+
+    <div id="cartPage" class="hidden container mx-auto px-4 py-10">
+        <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold mb-6">Checkout</h2>
+            <div id="cartItems" class="space-y-4 mb-8"></div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <h3 class="font-bold border-b pb-2">1. Delivery Information</h3>
+                    <input type="text" id="custName" placeholder="Full Name" class="w-full border p-3 rounded">
+                    <input type="text" id="custPhone" placeholder="Mobile Number" class="w-full border p-3 rounded">
+                    <textarea id="custAddress" placeholder="Home Address (District, City)" class="w-full border p-3 rounded"></textarea>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-lg">
+                    <h3 class="font-bold mb-4">2. Order Summary</h3>
+                    <div class="flex justify-between mb-2"><span>Subtotal</span> <span id="subtotal">LKR 0</span></div>
+                    <div class="flex justify-between mb-4 text-green-600 font-bold"><span>Discount</span> <span id="discountVal">- LKR 0</span></div>
+                    <div class="flex justify-between text-2xl font-black border-t pt-4"><span>Total</span> <span id="total" class="text-[#f85606]">LKR 0</span></div>
+                    <button onclick="App.placeOrder()" class="w-full bg-[#f85606] text-white py-4 rounded-lg font-black mt-6 shadow-lg uppercase">Confirm COD Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminModal" class="fixed inset-0 bg-black/80 hidden z-[100] flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl w-full max-w-md">
+            <h2 class="text-2xl font-black mb-6 flex justify-between">Admin Login <button onclick="UI.toggleAdminModal()">&times;</button></h2>
+            <input type="text" id="adminUser" placeholder="Username" class="w-full border p-3 mb-4 rounded">
+            <input type="password" id="adminPass" placeholder="Password" class="w-full border p-3 mb-6 rounded">
+            <button onclick="App.login()" class="w-full bg-blue-900 text-white py-3 rounded-lg font-bold">Access Panel</button>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="hidden container mx-auto px-4 py-8">
+        <div class="bg-blue-900 text-white p-6 rounded-xl mb-8 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Mext Command Center</h1>
+            <button onclick="App.logout()" class="bg-white text-blue-900 px-4 py-1 rounded font-bold">Logout</button>
+        </div>
+
+        <div class="grid lg:grid-cols-4 gap-6">
+            <div class="space-y-4">
+                <div class="bg-white p-5 rounded-xl shadow-sm border">
+                    <h3 class="font-bold mb-4"><i class="fas fa-tags"></i> Add Offer</h3>
+                    <input type="text" id="offerInp" placeholder="Offer text (e.g. 10% Off)" class="w-full border p-2 mb-2 text-sm">
+                    <button onclick="App.updateOffer()" class="w-full bg-green-600 text-white py-2 rounded text-sm">Update Offer Ticker</button>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border">
+                    <h3 class="font-bold mb-4"><i class="fas fa-image"></i> Change Banner</h3>
+                    <input type="text" id="bannerInp" placeholder="Unsplash Image URL" class="w-full border p-2 mb-2 text-sm">
+                    <button onclick="App.updateBanner()" class="w-full bg-blue-600 text-white py-2 rounded text-sm">Update Banner</button>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-3 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h3 class="font-bold mb-4 border-b pb-2">Manage Inventory</h3>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="pName" placeholder="Product Name" class="border p-2 flex-1 rounded">
+                        <input type="number" id="pPrice" placeholder="LKR" class="border p-2 w-24 rounded">
+                        <button onclick="App.saveProduct()" class="bg-[#f85606] text-white px-6 rounded font-bold">+ Add</button>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h3 class="font-bold mb-4 border-b pb-2">Sales & Orders</h3>
+                    <div id="adminOrders" class="text-sm"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STORE ---
+        const State = {
+            products: JSON.parse(localStorage.getItem('m_prod')) || [
+                {id: 1, name: "Luxury Batik Shirt", price: 3200, img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400"},
+                {id: 2, name: "Casual Slim Fit Denim", price: 4500, img: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400"},
+                {id: 3, name: "Linen Summer Dress", price: 2800, img: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=400"}
+            ],
+            orders: JSON.parse(localStorage.getItem('m_ord')) || [],
+            banner: localStorage.getItem('m_ban') || "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=1600",
+            offer: localStorage.getItem('m_off') || "Seasonal Sale: Up to 40% Off!",
+            cart: []
+        };
+
+        // --- CORE LOGIC ---
+        const App = {
+            login() {
+                if(document.getElementById('adminUser').value === 'admin' && document.getElementById('adminPass').value === 'MExt!@#') {
+                    UI.showPage('admin'); UI.toggleAdminModal();
+                } else alert("Access Denied");
+            },
+
+            logout() { location.reload(); },
+
+            changeTheme(theme) {
+                const b = document.getElementById('mainBody');
+                b.className = `bg-gray-50 min-h-screen transition-colors duration-500 theme-${theme}`;
+            },
+
+            updateBanner() {
+                const url = document.getElementById('bannerInp').value;
+                if(!url) return;
+                State.banner = url;
+                localStorage.setItem('m_ban', url);
+                UI.renderHome();
+                alert("Banner Updated!");
+            },
+
+            updateOffer() {
+                const text = document.getElementById('offerInp').value;
+                State.offer = text;
+                localStorage.setItem('m_off', text);
+                document.getElementById('activeOfferText').innerText = text;
+                alert("Offer Ticker Updated!");
+            },
+
+            saveProduct() {
+                const p = {
+                    id: Date.now(),
+                    name: document.getElementById('pName').value,
+                    price: parseInt(document.getElementById('pPrice').value),
+                    img: "https://images.unsplash.com/photo-1523381235312-3a1647fa9921?w=400"
+                };
+                State.products.unshift(p);
+                localStorage.setItem('m_prod', JSON.stringify(State.products));
+                UI.renderHome();
+                alert("Product Added to Shop");
+            },
+
+            addToCart(id) {
+                const p = State.products.find(x => x.id === id);
+                State.cart.push(p);
+                UI.updateCartCount();
+                alert("Added to bag!");
+            },
+
+            placeOrder() {
+                if(State.cart.length === 0) return alert("Cart is empty");
+                const order = {
+                    id: Math.floor(Math.random()*10000),
+                    name: document.getElementById('custName').value,
+                    phone: document.getElementById('custPhone').value,
+                    address: document.getElementById('custAddress').value,
+                    total: State.cart.reduce((s,i) => s + i.price, 0),
+                    status: 'Pending Delivery'
+                };
+                State.orders.unshift(order);
+                localStorage.setItem('m_ord', JSON.stringify(State.orders));
+                State.cart = [];
+                UI.updateCartCount();
+                alert("Success! Order #" + order.id + " placed. Pay cash on delivery.");
+                UI.showPage('home');
+            }
+        };
+
+        // --- UI RENDERER ---
+        const UI = {
+            showPage(page) {
+                ['homePage', 'cartPage', 'adminPanel', 'heroSection'].forEach(p => document.getElementById(p).classList.add('hidden'));
+                if(page === 'home') {
+                    document.getElementById('homePage').classList.remove('hidden');
+                    document.getElementById('heroSection').classList.remove('hidden');
+                    this.renderHome();
+                } else if(page === 'cart') {
+                    document.getElementById('cartPage').classList.remove('hidden');
+                    this.renderCart();
+                } else if(page === 'admin') {
+                    document.getElementById('adminPanel').classList.remove('hidden');
+                    this.renderAdmin();
+                }
+            },
+
+            renderHome() {
+                document.getElementById('bannerContent').innerHTML = `
+                    <div class="absolute inset-0 bg-black/40 z-10 flex items-center justify-center text-center">
+                        <div class="text-white px-4">
+                            <h1 class="text-5xl font-black mb-4 uppercase">Mext Premium</h1>
+                            <p class="text-xl opacity-90">Sri Lanka's Finest Threads</p>
+                        </div>
+                    </div>
+                    <img src="${State.banner}" class="w-full h-full object-cover">
+                `;
+                document.getElementById('activeOfferText').innerText = State.offer;
+                document.getElementById('productGrid').innerHTML = State.products.map(p => `
+                    <div class="bg-white rounded border hover:shadow-xl transition p-3 group">
+                        <div class="h-48 overflow-hidden rounded mb-3">
+                            <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-110 transition">
+                        </div>
+                        <h3 class="text-sm font-semibold truncate">${p.name}</h3>
+                        <p class="text-[#f85606] font-bold mt-1">LKR ${p.price.toLocaleString()}</p>
+                        <button onclick="App.addToCart(${p.id})" class="w-full mt-3 bg-gray-100 py-2 rounded text-xs font-bold hover:bg-[#f85606] hover:text-white transition">ADD TO BAG</button>
+                    </div>
+                `).join('');
+            },
+
+            renderCart() {
+                let total = State.cart.reduce((s,i) => s + i.price, 0);
+                document.getElementById('cartItems').innerHTML = State.cart.map((item, idx) => `
+                    <div class="flex items-center justify-between border-b pb-4">
+                        <div class="flex items-center gap-4">
+                            <img src="${item.img}" class="w-16 h-16 object-cover rounded">
+                            <div><p class="font-bold">${item.name}</p><p class="text-xs text-gray-500">Fast Shipping</p></div>
+                        </div>
+                        <p class="font-bold text-[#f85606]">LKR ${item.price}</p>
+                    </div>
+                `).join('');
+                document.getElementById('total').innerText = "LKR " + total.toLocaleString();
+                document.getElementById('subtotal').innerText = "LKR " + total.toLocaleString();
+            },
+
+            renderAdmin() {
+                document.getElementById('adminOrders').innerHTML = State.orders.map(o => `
+                    <div class="p-4 border-b hover:bg-gray-50 flex justify-between">
+                        <div>
+                            <span class="bg-yellow-500 text-white text-[10px] px-2 rounded-full uppercase font-bold">${o.status}</span>
+                            <p class="font-bold mt-1">Order #${o.id} - ${o.name}</p>
+                            <p class="text-xs text-gray-500">${o.address} | ${o.phone}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-black text-blue-900">LKR ${o.total}</p>
+                            <button class="text-xs text-blue-600 underline">Dispatch Order</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            updateCartCount() { document.getElementById('cartCount').innerText = State.cart.length; },
+            toggleAdminModal() { document.getElementById('adminModal').classList.toggle('hidden'); }
+        };
+
+        UI.renderHome();
+    </script>
+</body>
+</html>
